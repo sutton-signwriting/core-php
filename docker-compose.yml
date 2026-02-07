@@ -1,0 +1,26 @@
+services:
+  core-php:
+    build:
+      context: .
+    working_dir: /app
+    volumes:
+      - ./:/app
+      - composer-cache:/tmp/composer-cache
+    environment:
+      COMPOSER_CACHE_DIR: /tmp/composer-cache
+    user: "${UID:-1000}:${GID:-1000}"
+    stdin_open: true
+    tty: true
+    command: ["sleep", "infinity"]
+
+  docs:
+    image: nginx:alpine
+    depends_on:
+      - core-php
+    ports:
+      - "8090:80"
+    volumes:
+      - ./docs:/usr/share/nginx/html:ro
+
+volumes:
+  composer-cache:

@@ -1,0 +1,40 @@
+# Composer
+/vendor/
+/composer.phar
+
+# PHPUnit / coverage
+/.phpunit.result.cache
+/phpunit.cache/
+/coverage/
+/build/
+
+# QA tool caches
+/.php-cs-fixer.cache
+/.psalm-cache/
+/.phpstan.cache/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Docker local overrides
+docker-compose.override.yml
+
+# IDE/editor
+/.idea/
+/.vscode/
+*~
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python (if used)
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/

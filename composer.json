@@ -1,0 +1,39 @@
+{
+  "name": "sutton-signwriting/core-php",
+  "description": "PHP 7.3 port of @sutton-signwriting/core (FSW, FSW query, style, convert)",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=7.3",
+    "ext-mbstring": "*"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^9.5"
+  },
+  "autoload": {
+    "psr-4": {
+      "Sgnw\\Core\\": "src/"
+    },
+    "files": [
+      "src/Unicode.php",
+      "src/regex.php",
+      "src/convert.php",
+      "src/fsw.php",
+      "src/fswquery.php",
+      "src/swu.php",
+      "src/swuquery.php",
+      "src/style.php",
+      "src/Functions/convert.php",
+      "src/Functions/fsw.php",
+      "src/Functions/fswquery.php",
+      "src/Functions/swu.php",
+      "src/Functions/swuquery.php",
+      "src/Functions/style.php"
+    ]
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Sgnw\\Core\\Tests\\": "tests/"
+    }
+  }
+}
