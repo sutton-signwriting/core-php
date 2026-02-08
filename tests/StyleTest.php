@@ -2,9 +2,23 @@
 namespace Sgnw\Core\Tests;
 
 use PHPUnit\Framework\TestCase;
+use function Sgnw\Core\Style\{
+    style_compose,
+    style_merge,
+    style_parse,
+    style_rgb_to_hex,
+    style_rgba_to_hex
+};
 
 class StyleTest extends TestCase
 {
+    public function testStylePatternFullConstant()
+    {
+        $expected = '-(?:C)?(?:P[0-9]{2})?(?:G_(?:(?:[0-9a-fA-F]{3}){1,2}|[a-zA-Z]+)_)?(?:D_(?:(?:[0-9a-fA-F]{3}){1,2}|[a-zA-Z]+)(?:,(?:(?:[0-9a-fA-F]{3}){1,2}|[a-zA-Z]+))?_)?(?:Z(?:[0-9]+(?:\\.[0-9]+)?|x))?(?:-(?:(?:D[0-9]{2}_(?:(?:[0-9a-fA-F]{3}){1,2}|[a-zA-Z]+)(?:,(?:(?:[0-9a-fA-F]{3}){1,2}|[a-zA-Z]+))?_)*))?(?:-(?:-?[_a-zA-Z][_a-zA-Z0-9-]{0,100}(?: -?[_a-zA-Z][_a-zA-Z0-9-]{0,100})*)?!(?:(?:[a-zA-Z][_a-zA-Z0-9-]{0,100})!)?)?';
+
+        $this->assertSame($expected, \Sgnw\Core\Regex\STYLE_PATTERN_FULL);
+    }
+
     /**
      * @dataProvider provideStyleParse
      */

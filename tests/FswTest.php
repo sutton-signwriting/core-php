@@ -2,6 +2,20 @@
 namespace Sgnw\Core\Tests;
 
 use PHPUnit\Framework\TestCase;
+use function Sgnw\Core\Fsw\{
+    fsw_colorize,
+    fsw_column_defaults_merge,
+    fsw_columns,
+    fsw_compose_sign,
+    fsw_compose_symbol,
+    fsw_detokenize,
+    fsw_info,
+    fsw_is_type,
+    fsw_parse_sign,
+    fsw_parse_symbol,
+    fsw_parse_text,
+    fsw_tokenize
+};
 
 class FswTest extends TestCase
 {

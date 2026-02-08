@@ -2,6 +2,15 @@
 namespace Sgnw\Core\Tests;
 
 use PHPUnit\Framework\TestCase;
+use function Sgnw\Core\SwuQuery\{
+    swu_to_query,
+    swuquery_compose,
+    swuquery_lines,
+    swuquery_parse,
+    swuquery_range,
+    swuquery_regex,
+    swuquery_results
+};
 
 class SwuQueryTest extends TestCase
 {
@@ -75,17 +84,17 @@ class SwuQueryTest extends TestCase
     public function testSwuQueryRegexBasics()
     {
         $this->assertSame([
-            \Sgnw\Core\Regex\swu_pattern_prefix() . '?' .
-            \Sgnw\Core\Regex\swu_pattern_box() .
-            \Sgnw\Core\Regex\swu_pattern_coord() .
-            '(?:' . \Sgnw\Core\Regex\swu_pattern_symbol() . \Sgnw\Core\Regex\swu_pattern_coord() . ')*',
+            \Sgnw\Core\Regex\SWU_PATTERN_PREFIX . '?' .
+            \Sgnw\Core\Regex\SWU_PATTERN_BOX .
+            \Sgnw\Core\Regex\SWU_PATTERN_COORD .
+            '(?:' . \Sgnw\Core\Regex\SWU_PATTERN_SYMBOL . \Sgnw\Core\Regex\SWU_PATTERN_COORD . ')*',
         ], swuquery_regex('Q'));
 
         $this->assertSame([
-            \Sgnw\Core\Regex\swu_pattern_prefix() .
-            \Sgnw\Core\Regex\swu_pattern_box() .
-            \Sgnw\Core\Regex\swu_pattern_coord() .
-            '(?:' . \Sgnw\Core\Regex\swu_pattern_symbol() . \Sgnw\Core\Regex\swu_pattern_coord() . ')*',
+            \Sgnw\Core\Regex\SWU_PATTERN_PREFIX .
+            \Sgnw\Core\Regex\SWU_PATTERN_BOX .
+            \Sgnw\Core\Regex\SWU_PATTERN_COORD .
+            '(?:' . \Sgnw\Core\Regex\SWU_PATTERN_SYMBOL . \Sgnw\Core\Regex\SWU_PATTERN_COORD . ')*',
         ], swuquery_regex('QT'));
     }
 

@@ -1,4 +1,9 @@
 <?php
+require_once __DIR__ . '/../Unicode.php';
+require_once __DIR__ . '/../regex.php';
+require_once __DIR__ . '/../convert.php';
+require_once __DIR__ . '/../fsw.php';
+
 function fsw_structure_kind() { return \Sgnw\Core\Fsw\fsw_structure_kind(); }
 function fsw_structure_category() { return \Sgnw\Core\Fsw\fsw_structure_category(); }
 function fsw_structure_group() { return \Sgnw\Core\Fsw\fsw_structure_group(); }
@@ -19,3 +24,4 @@ function fsw_tokenize($fsw, $sequence = true, $signbox = true, $sep = '[SEP]') {
 function fsw_detokenize($tokens, $special_tokens = null) { return \Sgnw\Core\Fsw\fsw_detokenize($tokens, $special_tokens); }
 function fsw_chunk_tokens($tokens, $chunk_size, $cls = '[CLS]', $sep = '[SEP]', $pad = '[PAD]') { return \Sgnw\Core\Fsw\fsw_chunk_tokens($tokens, $chunk_size, $cls, $sep, $pad); }
 function fsw_tokenizer($special_tokens = null, $starting_index = null) { return new \Sgnw\Core\Fsw\FSWTokenizer($special_tokens, $starting_index); }
+

@@ -170,7 +170,7 @@ function fsw_colorize($key)
  */
 function fsw_parse_symbol($fsw_sym)
 {
-    $pattern = '~^(' . Regex\fsw_pattern_symbol() . ')(' . Regex\fsw_pattern_coord() . ')?(' . Regex\style_pattern_full() . ')?~';
+    $pattern = '~^(' . Regex\FSW_PATTERN_SYMBOL . ')(' . Regex\FSW_PATTERN_COORD . ')?(' . Regex\STYLE_PATTERN_FULL . ')?~';
     if (!preg_match($pattern, $fsw_sym, $m)) {
         return [];
     }
@@ -191,7 +191,7 @@ function fsw_parse_symbol($fsw_sym)
  */
 function fsw_parse_sign($fsw_sign)
 {
-    $pattern = '~^(' . Regex\fsw_pattern_prefix() . ')?(' . Regex\fsw_pattern_signbox() . ')(' . Regex\style_pattern_full() . ')?~';
+    $pattern = '~^(' . Regex\FSW_PATTERN_PREFIX . ')?(' . Regex\FSW_PATTERN_SIGNBOX . ')(' . Regex\STYLE_PATTERN_FULL . ')?~';
     if (!preg_match($pattern, $fsw_sign, $m)) {
         return [];
     }
@@ -238,7 +238,7 @@ function fsw_parse_text($fsw_text)
     if (!is_string($fsw_text)) {
         return [];
     }
-    $pattern = '~(?:' . Regex\fsw_pattern_prefix() . ')?(?:' . Regex\fsw_pattern_signbox() . ')(?:' . Regex\style_pattern_full() . ')?|' . Regex\fsw_pattern_spatial() . '(?:' . Regex\style_pattern_full() . ')?~';
+    $pattern = '~(?:' . Regex\FSW_PATTERN_PREFIX . ')?(?:' . Regex\FSW_PATTERN_SIGNBOX . ')(?:' . Regex\STYLE_PATTERN_FULL . ')?|' . Regex\FSW_PATTERN_SPATIAL . '(?:' . Regex\STYLE_PATTERN_FULL . ')?~';
     if (!preg_match_all($pattern, $fsw_text, $m)) {
         return [];
     }
@@ -267,7 +267,7 @@ function fsw_compose_symbol($fsw_sym_object)
     if (!is_string($symbol)) {
         return null;
     }
-    if (!preg_match('~^(' . Regex\fsw_pattern_symbol() . ')$~', $symbol, $m)) {
+    if (!preg_match('~^(' . Regex\FSW_PATTERN_SYMBOL . ')$~', $symbol, $m)) {
         return null;
     }
     $symbol = $m[1];
@@ -277,14 +277,14 @@ function fsw_compose_symbol($fsw_sym_object)
         $x = strval($fsw_sym_object['coord'][0]);
         $y = strval($fsw_sym_object['coord'][1]);
         $coord_candidate = $x . 'x' . $y;
-        if (preg_match('~^(' . Regex\fsw_pattern_coord() . ')$~', $coord_candidate, $m)) {
+        if (preg_match('~^(' . Regex\FSW_PATTERN_COORD . ')$~', $coord_candidate, $m)) {
             $coord_str = $m[1];
         }
     }
 
     $style_candidate = '';
     if (isset($fsw_sym_object['style']) && is_string($fsw_sym_object['style'])) {
-        if (preg_match('~^(' . Regex\style_pattern_full() . ')~', $fsw_sym_object['style'], $m)) {
+        if (preg_match('~^(' . Regex\STYLE_PATTERN_FULL . ')~', $fsw_sym_object['style'], $m)) {
             $style_candidate = $m[1];
         }
     }
@@ -317,7 +317,7 @@ function fsw_compose_sign($fsw_sign_object)
         return null;
     }
     $box = isset($fsw_sign_object['box']) ? $fsw_sign_object['box'] : '';
-    if (!preg_match('~^(' . Regex\fsw_pattern_box() . ')$~', $box, $m)) {
+    if (!preg_match('~^(' . Regex\FSW_PATTERN_BOX . ')$~', $box, $m)) {
         return null;
     }
     $box = $m[1];
@@ -327,7 +327,7 @@ function fsw_compose_sign($fsw_sign_object)
         $x = strval($fsw_sign_object['max'][0]);
         $y = strval($fsw_sign_object['max'][1]);
         $candidate = $x . 'x' . $y;
-        if (preg_match('~^(' . Regex\fsw_pattern_coord() . ')$~', $candidate, $m)) {
+        if (preg_match('~^(' . Regex\FSW_PATTERN_COORD . ')$~', $candidate, $m)) {
             $max_str = $m[1];
         }
     }
@@ -339,7 +339,7 @@ function fsw_compose_sign($fsw_sign_object)
     if (isset($fsw_sign_object['sequence']) && is_array($fsw_sign_object['sequence'])) {
         $prefix_parts = [];
         foreach ($fsw_sign_object['sequence'] as $key) {
-            if (preg_match('~^(' . Regex\fsw_pattern_null_or_symbol() . ')$~', $key, $m)) {
+            if (preg_match('~^(' . Regex\FSW_PATTERN_NULL_OR_SYMBOL . ')$~', $key, $m)) {
                 $prefix_parts[] = $m[1];
             }
         }
@@ -357,7 +357,7 @@ function fsw_compose_sign($fsw_sign_object)
             if (!is_string($sym)) {
                 continue;
             }
-            if (!preg_match('~^(' . Regex\fsw_pattern_symbol() . ')$~', $sym, $m)) {
+            if (!preg_match('~^(' . Regex\FSW_PATTERN_SYMBOL . ')$~', $sym, $m)) {
                 continue;
             }
             $sym = $m[1];
@@ -367,7 +367,7 @@ function fsw_compose_sign($fsw_sign_object)
                 $x = strval($spatial['coord'][0]);
                 $y = strval($spatial['coord'][1]);
                 $coord_candidate = $x . 'x' . $y;
-                if (preg_match('~^(' . Regex\fsw_pattern_coord() . ')$~', $coord_candidate, $m)) {
+                if (preg_match('~^(' . Regex\FSW_PATTERN_COORD . ')$~', $coord_candidate, $m)) {
                     $coord_str = $m[1];
                 }
             }
@@ -381,7 +381,7 @@ function fsw_compose_sign($fsw_sign_object)
 
     $style_candidate = '';
     if (isset($fsw_sign_object['style']) && is_string($fsw_sign_object['style'])) {
-        if (preg_match('~^(' . Regex\style_pattern_full() . ')$~', $fsw_sign_object['style'], $m)) {
+        if (preg_match('~^(' . Regex\STYLE_PATTERN_FULL . ')$~', $fsw_sign_object['style'], $m)) {
             $style_candidate = $m[1];
         }
     }

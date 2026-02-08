@@ -169,7 +169,7 @@ function swu_colorize($sym)
  */
 function swu_parse_symbol($swu_sym)
 {
-    $pattern = '~^(' . Regex\swu_pattern_symbol() . ')(' . Regex\swu_pattern_coord() . ')?(' . Regex\style_pattern_full() . ')?~u';
+    $pattern = '~^(' . Regex\SWU_PATTERN_SYMBOL . ')(' . Regex\SWU_PATTERN_COORD . ')?(' . Regex\STYLE_PATTERN_FULL . ')?~u';
     if (!preg_match($pattern, $swu_sym, $m)) {
         return [];
     }
@@ -190,7 +190,7 @@ function swu_parse_symbol($swu_sym)
  */
 function swu_parse_sign($swu_sign)
 {
-    $pattern = '~^(' . Regex\swu_pattern_prefix() . ')?(' . Regex\swu_pattern_signbox() . ')(' . Regex\style_pattern_full() . ')?~u';
+    $pattern = '~^(' . Regex\SWU_PATTERN_PREFIX . ')?(' . Regex\SWU_PATTERN_SIGNBOX . ')(' . Regex\STYLE_PATTERN_FULL . ')?~u';
     if (!preg_match($pattern, $swu_sign, $m)) {
         return [];
     }
@@ -206,7 +206,7 @@ function swu_parse_sign($swu_sign)
     $spatials_str = mb_strlen($signbox, 'UTF-8') > 3 ? Unicode::substrCp($signbox, 3) : '';
     $spatials = null;
     if ($spatials_str !== '') {
-        if (preg_match_all('/(' . Regex\swu_pattern_symbol() . ')(' . Regex\swu_pattern_coord() . ')/u', $spatials_str, $sm)) {
+        if (preg_match_all('/(' . Regex\SWU_PATTERN_SYMBOL . ')(' . Regex\SWU_PATTERN_COORD . ')/u', $spatials_str, $sm)) {
             $spatials = [];
             foreach ($sm[1] as $i => $sym) {
                 $coord_str = $sm[2][$i];
@@ -239,7 +239,7 @@ function swu_parse_text($swu_text)
     if (!is_string($swu_text)) {
         return [];
     }
-    $pattern = '~(?:' . Regex\swu_pattern_prefix() . ')?(?:' . Regex\swu_pattern_signbox() . ')(?:' . Regex\style_pattern_full() . ')?|' . Regex\swu_pattern_spatial() . '(?:' . Regex\style_pattern_full() . ')?~u';
+    $pattern = '~(?:' . Regex\SWU_PATTERN_PREFIX . ')?(?:' . Regex\SWU_PATTERN_SIGNBOX . ')(?:' . Regex\STYLE_PATTERN_FULL . ')?|' . Regex\SWU_PATTERN_SPATIAL . '(?:' . Regex\STYLE_PATTERN_FULL . ')?~u';
     if (!preg_match_all($pattern, $swu_text, $m)) {
         return [];
     }
@@ -267,7 +267,7 @@ function swu_compose_symbol($swu_sym_object)
     if (!is_string($symbol)) {
         return null;
     }
-    if (!preg_match('~^(' . Regex\swu_pattern_symbol() . ')$~u', $symbol, $m)) {
+    if (!preg_match('~^(' . Regex\SWU_PATTERN_SYMBOL . ')$~u', $symbol, $m)) {
         return null;
     }
     $symbol = $m[1];
@@ -280,7 +280,7 @@ function swu_compose_symbol($swu_sym_object)
 
     $style_candidate = '';
     if (isset($swu_sym_object['style']) && is_string($swu_sym_object['style'])) {
-        if (preg_match('~^(' . Regex\style_pattern_full() . ')~', $swu_sym_object['style'], $sm)) {
+        if (preg_match('~^(' . Regex\STYLE_PATTERN_FULL . ')~', $swu_sym_object['style'], $sm)) {
             $style_candidate = $sm[1];
         }
     }
@@ -313,7 +313,7 @@ function swu_compose_sign($swu_sign_object)
         return null;
     }
     $box = isset($swu_sign_object['box']) ? $swu_sign_object['box'] : '';
-    if (!preg_match('~^(' . Regex\swu_pattern_box() . ')$~u', $box, $m)) {
+    if (!preg_match('~^(' . Regex\SWU_PATTERN_BOX . ')$~u', $box, $m)) {
         return null;
     }
     $box = $m[1];
@@ -331,7 +331,7 @@ function swu_compose_sign($swu_sign_object)
     if (isset($swu_sign_object['sequence']) && is_array($swu_sign_object['sequence'])) {
         $parts = [];
         foreach ($swu_sign_object['sequence'] as $key) {
-            if (preg_match('~^(' . Regex\swu_pattern_null_or_symbol() . ')$~u', $key, $km)) {
+            if (preg_match('~^(' . Regex\SWU_PATTERN_NULL_OR_SYMBOL . ')$~u', $key, $km)) {
                 $parts[] = $km[1];
             }
         }
@@ -345,7 +345,7 @@ function swu_compose_sign($swu_sign_object)
         $parts = [];
         foreach ($swu_sign_object['spatials'] as $spatial) {
             $sym = isset($spatial['symbol']) ? $spatial['symbol'] : null;
-            if (!is_string($sym) || !preg_match('~^(' . Regex\swu_pattern_symbol() . ')$~u', $sym, $sm)) {
+            if (!is_string($sym) || !preg_match('~^(' . Regex\SWU_PATTERN_SYMBOL . ')$~u', $sym, $sm)) {
                 continue;
             }
             $sym = $sm[1];
@@ -364,7 +364,7 @@ function swu_compose_sign($swu_sign_object)
 
     $style_candidate = '';
     if (isset($swu_sign_object['style']) && is_string($swu_sign_object['style'])) {
-        if (preg_match('~^(' . Regex\style_pattern_full() . ')$~', $swu_sign_object['style'], $sm)) {
+        if (preg_match('~^(' . Regex\STYLE_PATTERN_FULL . ')$~', $swu_sign_object['style'], $sm)) {
             $style_candidate = $sm[1];
         }
     }

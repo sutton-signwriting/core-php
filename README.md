@@ -1,49 +1,94 @@
-# ssw-core-php
+# sutton-signwriting/core
+[![Source Code on GitHub](https://img.shields.io/badge/source-GitHub-lightgrey?logo=github)](../../)
+[![Docs](https://img.shields.io/badge/docs-generated-blue)](docs/index.html)
+[![Gitter](https://badges.gitter.im/Join%20Chat.svg)](https://gitter.im/sutton-signwriting/community?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
 
-A PHP 7.3 port of the JavaScript `@sutton-signwriting/core` library focused on Formal SignWriting in ASCII (FSW), SignWriting in Unicode (SWU), FSW and SWU query languages, style strings, and conversion utilities.
+[![Spec](https://img.shields.io/badge/spec-Formal%20SignWriting-blueviolet)](https://datatracker.ietf.org/doc/html/draft-slevinski-formal-signwriting)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17553763.svg)](https://doi.org/10.5281/zenodo.17553763)
+
+[![Packagist](https://img.shields.io/packagist/v/sutton-signwriting/core)](https://packagist.org/packages/sutton-signwriting/core)
+[![Packagist PHP](https://img.shields.io/packagist/php-v/sutton-signwriting/core)](https://packagist.org/packages/sutton-signwriting/core)
+[![Packagist Downloads](https://img.shields.io/packagist/dt/sutton-signwriting/core)](https://packagist.org/packages/sutton-signwriting/core)
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![Docs Build](../../actions/workflows/docs.yml/badge.svg)](../../actions/workflows/docs.yml)
+
+A PHP 7.3+ and PHP 8.x compliant port of the Sutton SignWriting Core for Python, focused on Formal SignWriting in ASCII (FSW), SignWriting in Unicode (SWU), FSW and SWU query languages, style strings, and conversion utilities.
+
+## Quickstart (Docker Compose)
+This repo includes a `docker-compose.yml` for a reproducible PHP 7.3 environment.
+
+### Path A: action flow (`up` + `exec`)
+Start the services (foreground, with build):
+```bash
+docker compose up --build # core-php and doc server
+docker compose up --build core-php # core-php without doc server
+```
+
+In another terminal, run actions inside the running `core-php` container:
+```bash
+docker compose exec core-php composer test # run tests
+docker compose exec core-php composer docs # rebuild docs
+```
+
+
+### Path B: one-off actions (`run --rm`)
+Run a command in a fresh throwaway container (good for CI-like tasks):
+```bash
+docker compose run --rm core-php composer test
+docker compose run --rm core-php composer docs
+```
+
+### Notes: service vs container
+- A Compose **service** is a named definition in `docker-compose.yml` (e.g. `core-php`, `docs`).
+- A **container** is a running instance created from a service definition.
+- `docker compose up` creates/starts the service containers and keeps them running.
+- `docker compose exec` runs a command in an already-running service container.
+- `docker compose run --rm` creates a new one-off container for that command and deletes it when finished.
+- If you want to start everything together, use `docker compose up --build` (no service name).
+- When running `docker compose up` without `-d`, leave it running and use another terminal for `exec`.
+
+Shut everything down:
+```bash
+docker compose down
+```
+
+## Documentation
+- Local generation: `composer docs` (or `docker compose run --rm core-php composer docs`) writes output to `docs/`.
+- Local preview: `docker compose up --build docs` then open http://localhost:8090
+- CI publishing: on push to `main`, GitHub Actions generates `docs/` and publishes it to GitHub Pages (see `.github/workflows/docs.yml`).
+  - In GitHub: Settings → Pages → Build and deployment → Source = “GitHub Actions”.
 
 ## Structure
 Public entrypoints (Composer autoload or direct include):
 - `src/convert.php`
 - `src/fsw.php`
 - `src/fswquery.php`
+- `src/regex.php`
 - `src/swu.php`
 - `src/swuquery.php`
 - `src/style.php`
 
-Internal modules (mirroring JS for maintainability):
-- `src/convert.php`
-- `src/fsw.php`
-- `src/fswquery.php`
-- `src/swu.php`
-- `src/swuquery.php`
-- `src/style.php`
+Internal modules:
 - `src/Unicode.php`
-- `src/Functions/*.php`
+- `src/Version.php`
+- `src/Functions/*.php` (optional global wrappers, not autoloaded)
 
-## Publishing
-This project is structured for Packagist/Composer.
-
-Checklist:
-1. Ensure `composer.json` has the final package name, description, license, and PHP constraints.
-2. Tag a release in Git (e.g., `v0.1.0`).
-3. Create the package on Packagist and point it at the public repository.
-4. Enable GitHub/GitLab webhook updates so Packagist auto-updates on tags.
-
-For local testing before release:
+## Local (no Docker)
+If you already have PHP 7.3+ available locally:
 ```bash
 composer install
-vendor/bin/phpunit
+composer test
+composer docs
 ```
 
-More verbose output:
+## More verbose output:
 
 ```bash
 vendor/bin/phpunit --testdox
 ```
 
 ## Requirements
-- PHP 7.3
+- PHP 7.3+
 - `mbstring` extension required for Unicode-safe operations
 
 ## Usage
@@ -51,12 +96,12 @@ Basic include workflow (no Composer):
 
 ```php
 <?php
-require __DIR__ . '/src/convert.php';
-require __DIR__ . '/src/style.php';
-require __DIR__ . '/src/fsw.php';
-require __DIR__ . '/src/fswquery.php';
-require __DIR__ . '/src/swu.php';
-require __DIR__ . '/src/swuquery.php';
+require __DIR__ . '/src/Functions/convert.php';
+require __DIR__ . '/src/Functions/style.php';
+require __DIR__ . '/src/Functions/fsw.php';
+require __DIR__ . '/src/Functions/fswquery.php';
+require __DIR__ . '/src/Functions/swu.php';
+require __DIR__ . '/src/Functions/swuquery.php';
 
 // Example: parse an FSW sign
 $sign = fsw_parse_sign('AS10011S10019S2e704S2e748M525x535S2e748483x510S10011501x466S2e704510x500S10019476x475');
@@ -70,9 +115,6 @@ $sign = swu_parse_sign('𝠀񀀒񀀚񋚥񋛩𝠃𝤟𝤩񋛩𝣵𝤐񀀒𝤇𝣤
 // Example: build an SWU query from a sign
 $query = swu_to_query($sign, 'ASL');
 ```
-
-## Status
-Composer-ready scaffolding complete. Porting work is tracked in `DESIGN.md` and `TODO.md`.
 
 ## License
 MIT (matching the upstream JS project).

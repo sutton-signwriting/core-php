@@ -2,6 +2,15 @@
 namespace Sgnw\Core\Tests;
 
 use PHPUnit\Framework\TestCase;
+use function Sgnw\Core\FswQuery\{
+    fsw_to_query,
+    fswquery_compose,
+    fswquery_lines,
+    fswquery_parse,
+    fswquery_range,
+    fswquery_regex,
+    fswquery_results
+};
 
 class FswQueryTest extends TestCase
 {

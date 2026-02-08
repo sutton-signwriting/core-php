@@ -2,6 +2,31 @@
 namespace Sgnw\Core\Tests;
 
 use PHPUnit\Framework\TestCase;
+use function Sgnw\Core\Convert\{
+    coord_to_fsw,
+    coord_to_swu,
+    code_to_swu,
+    fsw_to_coord,
+    fsw_to_swu,
+    id_to_key,
+    id_to_swu,
+    key_to_id,
+    key_to_swu,
+    key_to_symid,
+    mark_to_swu,
+    num_to_swu,
+    swu_to_code,
+    swu_to_coord,
+    swu_to_fsw,
+    swu_to_id,
+    swu_to_key,
+    swu_to_mark,
+    swu_to_num,
+    symid_arr,
+    symid_max,
+    symid_min,
+    symid_to_key
+};
 
 class ConvertTest extends TestCase
 {

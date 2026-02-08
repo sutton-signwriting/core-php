@@ -22,11 +22,11 @@ function _fswquery_parse_prefix($text)
         return ['required' => true];
     }
     $processed_parts = [];
-    if (preg_match_all('/' . Regex\fswquery_pattern_list() . '/', $text, $matches)) {
+    if (preg_match_all('/' . Regex\FSWQUERY_PATTERN_LIST . '/', $text, $matches)) {
         foreach ($matches[0] as $part) {
             if (strpos($part, 'o') !== false) {
                 $processed = ['or_list'];
-                if (preg_match_all('/' . Regex\fswquery_pattern_item() . '/', $part, $m2)) {
+                if (preg_match_all('/' . Regex\FSWQUERY_PATTERN_ITEM . '/', $part, $m2)) {
                     foreach ($m2[0] as $or_part) {
                         if (strlen($or_part) > 0 && $or_part[0] === 'S') {
                             $processed[] = $or_part;
@@ -64,7 +64,7 @@ function _fswquery_parse_prefix($text)
 function _fswquery_parse_signbox($text)
 {
     $processed = [];
-    if (!preg_match_all('/' . Regex\fswquery_pattern_list() . Regex\fswquery_pattern_coord() . '/', $text, $matches)) {
+    if (!preg_match_all('/' . Regex\FSWQUERY_PATTERN_LIST . Regex\FSWQUERY_PATTERN_COORD . '/', $text, $matches)) {
         return $processed;
     }
     foreach ($matches[0] as $item) {
@@ -115,7 +115,7 @@ function _fswquery_parse_signbox($text)
  */
 function fswquery_parse($fsw_query_string)
 {
-    $pattern = '/^' . Regex\fswquery_pattern_full() . '$/';
+    $pattern = '/^' . Regex\FSWQUERY_PATTERN_FULL . '$/';
     if (!preg_match($pattern, $fsw_query_string, $m)) {
         return ['query' => false];
     }
@@ -241,7 +241,7 @@ function fswquery_compose($fsw_query_object)
         $query .= '-';
     }
 
-    if (preg_match('/^(' . Regex\fswquery_pattern_full() . ')$/', $query, $m)) {
+    if (preg_match('/^(' . Regex\FSWQUERY_PATTERN_FULL . ')$/', $query, $m)) {
         return $m[1];
     }
     return null;
@@ -489,25 +489,25 @@ function _regex_range($sym_range)
  */
 function fswquery_regex($query)
 {
-    $pattern = '/^' . Regex\fswquery_pattern_full() . '$/';
+    $pattern = '/^' . Regex\FSWQUERY_PATTERN_FULL . '$/';
     if (!preg_match($pattern, $query, $m)) {
         return [];
     }
     $query = $m[0];
 
-    $q_style = '(?:' . Regex\style_pattern_full() . ')?';
+    $q_style = '(?:' . Regex\STYLE_PATTERN_FULL . ')?';
 
     if ($query === 'Q') {
-        return [Regex\fsw_pattern_prefix() . '?' . Regex\fsw_pattern_signbox()];
+        return [Regex\FSW_PATTERN_PREFIX . '?' . Regex\FSW_PATTERN_SIGNBOX];
     }
     if ($query === 'Q-') {
-        return [Regex\fsw_pattern_prefix() . '?' . Regex\fsw_pattern_signbox() . $q_style];
+        return [Regex\FSW_PATTERN_PREFIX . '?' . Regex\FSW_PATTERN_SIGNBOX . $q_style];
     }
     if ($query === 'QT') {
-        return [Regex\fsw_pattern_prefix() . Regex\fsw_pattern_signbox()];
+        return [Regex\FSW_PATTERN_PREFIX . Regex\FSW_PATTERN_SIGNBOX];
     }
     if ($query === 'QT-') {
-        return [Regex\fsw_pattern_prefix() . Regex\fsw_pattern_signbox() . $q_style];
+        return [Regex\FSW_PATTERN_PREFIX . Regex\FSW_PATTERN_SIGNBOX . $q_style];
     }
 
     $segments = [];
@@ -522,17 +522,17 @@ function fswquery_regex($query)
         $qat = substr($query, 0, $sortable);
         $query = substr($query, $sortable);
         if ($qat === 'QT') {
-            $q_sortable .= Regex\fsw_pattern_null_or_symbol() . '+)';
+            $q_sortable .= Regex\FSW_PATTERN_NULL_OR_SYMBOL . '+)';
         } else {
-            if (preg_match_all('/' . Regex\fswquery_pattern_list() . '/', $qat, $matches)) {
+            if (preg_match_all('/' . Regex\FSWQUERY_PATTERN_LIST . '/', $qat, $matches)) {
                 foreach ($matches[0] as $part) {
                     $or_list = [];
-                    if (preg_match_all('/' . Regex\fswquery_pattern_item() . '/', $part, $m2)) {
+                    if (preg_match_all('/' . Regex\FSWQUERY_PATTERN_ITEM . '/', $part, $m2)) {
                         foreach ($m2[0] as $mor) {
-                            if (preg_match('/^' . Regex\fswquery_pattern_null_or_symbol() . '$/', $mor)) {
-                                $or_list[] = _regex_symbol($mor);
+                            if (preg_match('/^' . Regex\FSWQUERY_PATTERN_NULL_OR_SYMBOL . '$/', $mor)) {
+	                                $or_list[] = _regex_symbol($mor);
                             } else {
-                                $or_list[] = _regex_range($mor);
+	                                $or_list[] = _regex_range($mor);
                             }
                         }
                     }
@@ -542,23 +542,23 @@ function fswquery_regex($query)
                         $q_sortable .= '(?:' . implode('|', $or_list) . ')';
                     }
                 }
-                $q_sortable .= Regex\fsw_pattern_null_or_symbol() . '*)';
+                $q_sortable .= Regex\FSW_PATTERN_NULL_OR_SYMBOL . '*)';
             }
         }
     }
 
     $fuzz = 20;
-    if (preg_match('/' . Regex\fswquery_pattern_var() . '/', $query, $mvar)) {
+    if (preg_match('/' . Regex\FSWQUERY_PATTERN_VAR . '/', $query, $mvar)) {
         $fuzz = intval(substr($mvar[0], 1));
     }
 
-    $item_pattern = '/(?:' . Regex\fswquery_pattern_symbol() . '|' . Regex\fswquery_pattern_range() . ')/';
-    if (preg_match_all('/' . Regex\fswquery_pattern_list() . Regex\fswquery_pattern_coord() . '/', $query, $matches)) {
+    $item_pattern = '/(?:' . Regex\FSWQUERY_PATTERN_SYMBOL . '|' . Regex\FSWQUERY_PATTERN_RANGE . ')/';
+    if (preg_match_all('/' . Regex\FSWQUERY_PATTERN_LIST . Regex\FSWQUERY_PATTERN_COORD . '/', $query, $matches)) {
         foreach ($matches[0] as $item) {
             $or_list = [];
             if (preg_match_all($item_pattern, $item, $m2)) {
                 foreach ($m2[0] as $mor) {
-                    if (preg_match('/^' . Regex\fswquery_pattern_symbol() . '$/', $mor)) {
+                    if (preg_match('/^' . Regex\FSWQUERY_PATTERN_SYMBOL . '$/', $mor)) {
                         $or_list[] = _regex_symbol($mor);
                     } else {
                         $or_list[] = _regex_range($mor);
@@ -580,14 +580,14 @@ function fswquery_regex($query)
                 $segment .= 'x';
                 $segment .= fswquery_range($y - $fuzz, $y + $fuzz);
             } else {
-                $segment .= Regex\fsw_pattern_coord();
+                $segment .= Regex\FSW_PATTERN_COORD;
             }
 
-            $segment = Regex\fsw_pattern_signbox() . $segment . '(?:' . Regex\fsw_pattern_symbol() . Regex\fsw_pattern_coord() . ')*';
+            $segment = Regex\FSW_PATTERN_SIGNBOX . $segment . '(?:' . Regex\FSW_PATTERN_SYMBOL . Regex\FSW_PATTERN_COORD . ')*';
             if ($sortable) {
                 $segment = $q_sortable . $segment;
             } else {
-                $segment = Regex\fsw_pattern_prefix() . '?' . $segment;
+                $segment = Regex\FSW_PATTERN_PREFIX . '?' . $segment;
             }
             if (strpos($query, '-') !== false) {
                 $segment .= $q_style;
@@ -597,7 +597,7 @@ function fswquery_regex($query)
     }
 
     if (empty($segments)) {
-        $segment = $q_sortable . Regex\fsw_pattern_signbox();
+        $segment = $q_sortable . Regex\FSW_PATTERN_SIGNBOX;
         if (strpos($query, '-') !== false) {
             $segment .= $q_style;
         }
@@ -713,4 +713,3 @@ function fswquery_lines($query, $text)
     }
     return [];
 }
-

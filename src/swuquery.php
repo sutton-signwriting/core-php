@@ -23,11 +23,11 @@ function _swuquery_parse_prefix($text)
         return ['required' => true];
     }
     $processed_parts = [];
-    if (preg_match_all('/' . Regex\swuquery_pattern_list() . '/u', $text, $matches)) {
+    if (preg_match_all('/' . Regex\SWUQUERY_PATTERN_LIST . '/u', $text, $matches)) {
         foreach ($matches[0] as $part) {
             if (strpos($part, 'o') !== false) {
                 $processed = ['or_list'];
-                if (preg_match_all('/' . Regex\swuquery_pattern_item() . '/u', $part, $m2)) {
+                if (preg_match_all('/' . Regex\SWUQUERY_PATTERN_ITEM . '/u', $part, $m2)) {
                     foreach ($m2[0] as $or_part) {
                         $first = Unicode::substrCp($or_part, 0, 1);
                         if ($first !== 'R') {
@@ -73,12 +73,12 @@ function _swuquery_parse_prefix($text)
 function _swuquery_parse_signbox($text)
 {
     $processed = [];
-    if (!preg_match_all('/' . Regex\swuquery_pattern_list() . Regex\swuquery_pattern_coord() . '/u', $text, $matches)) {
+    if (!preg_match_all('/' . Regex\SWUQUERY_PATTERN_LIST . Regex\SWUQUERY_PATTERN_COORD . '/u', $text, $matches)) {
         return $processed;
     }
     foreach ($matches[0] as $item) {
         $coord_str = '';
-        if (preg_match('/' . Regex\swuquery_pattern_coord() . '$/u', $item, $cm)) {
+        if (preg_match('/' . Regex\SWUQUERY_PATTERN_COORD . '$/u', $item, $cm)) {
             $coord_str = $cm[0];
         }
         if ($coord_str !== '') {
@@ -136,7 +136,7 @@ function _swuquery_parse_signbox($text)
  */
 function swuquery_parse($swu_query_string)
 {
-    $pattern = '/^' . Regex\swuquery_pattern_full() . '$/u';
+    $pattern = '/^' . Regex\SWUQUERY_PATTERN_FULL . '$/u';
     if (!preg_match($pattern, $swu_query_string, $m)) {
         return ['query' => false];
     }
@@ -262,7 +262,7 @@ function swuquery_compose($swu_query_object)
         $query .= '-';
     }
 
-    if (preg_match('/^(' . Regex\swuquery_pattern_full() . ')$/u', $query, $m)) {
+    if (preg_match('/^(' . Regex\SWUQUERY_PATTERN_FULL . ')$/u', $query, $m)) {
         return $m[1];
     }
     return null;
@@ -428,25 +428,25 @@ function _regex_symbol($sym)
  */
 function swuquery_regex($query)
 {
-    $pattern = '/^' . Regex\swuquery_pattern_full() . '$/u';
+    $pattern = '/^' . Regex\SWUQUERY_PATTERN_FULL . '$/u';
     if (!preg_match($pattern, $query, $m)) {
         return [];
     }
     $query = $m[0];
 
-    $q_style = '(?:' . Regex\style_pattern_full() . ')?';
+    $q_style = '(?:' . Regex\STYLE_PATTERN_FULL . ')?';
 
     if ($query === 'Q') {
-        return [Regex\swu_pattern_prefix() . '?' . Regex\swu_pattern_box() . Regex\swu_pattern_coord() . '(?:' . Regex\swu_pattern_symbol() . Regex\swu_pattern_coord() . ')*'];
+        return [Regex\SWU_PATTERN_PREFIX . '?' . Regex\SWU_PATTERN_BOX . Regex\SWU_PATTERN_COORD . '(?:' . Regex\SWU_PATTERN_SYMBOL . Regex\SWU_PATTERN_COORD . ')*'];
     }
     if ($query === 'Q-') {
-        return [Regex\swu_pattern_prefix() . '?' . Regex\swu_pattern_box() . Regex\swu_pattern_coord() . '(?:' . Regex\swu_pattern_symbol() . Regex\swu_pattern_coord() . ')*' . $q_style];
+        return [Regex\SWU_PATTERN_PREFIX . '?' . Regex\SWU_PATTERN_BOX . Regex\SWU_PATTERN_COORD . '(?:' . Regex\SWU_PATTERN_SYMBOL . Regex\SWU_PATTERN_COORD . ')*' . $q_style];
     }
     if ($query === 'QT') {
-        return [Regex\swu_pattern_prefix() . Regex\swu_pattern_box() . Regex\swu_pattern_coord() . '(?:' . Regex\swu_pattern_symbol() . Regex\swu_pattern_coord() . ')*'];
+        return [Regex\SWU_PATTERN_PREFIX . Regex\SWU_PATTERN_BOX . Regex\SWU_PATTERN_COORD . '(?:' . Regex\SWU_PATTERN_SYMBOL . Regex\SWU_PATTERN_COORD . ')*'];
     }
     if ($query === 'QT-') {
-        return [Regex\swu_pattern_prefix() . Regex\swu_pattern_box() . Regex\swu_pattern_coord() . '(?:' . Regex\swu_pattern_symbol() . Regex\swu_pattern_coord() . ')*' . $q_style];
+        return [Regex\SWU_PATTERN_PREFIX . Regex\SWU_PATTERN_BOX . Regex\SWU_PATTERN_COORD . '(?:' . Regex\SWU_PATTERN_SYMBOL . Regex\SWU_PATTERN_COORD . ')*' . $q_style];
     }
 
     $segments = [];
@@ -457,18 +457,18 @@ function swuquery_regex($query)
     }
     $q_sortable = '';
     if ($sortable) {
-        $q_sortable = '(?:' . Regex\swu_pattern_sort();
+        $q_sortable = '(?:' . Regex\SWU_PATTERN_SORT;
         $qat = substr($query, 0, $sortable);
         $query = substr($query, $sortable);
         if ($qat === 'QT') {
-            $q_sortable .= Regex\swu_pattern_null_or_symbol() . '+)';
+            $q_sortable .= Regex\SWU_PATTERN_NULL_OR_SYMBOL . '+)';
         } else {
-            if (preg_match_all('/' . Regex\swuquery_pattern_list() . '/u', $qat, $matches)) {
+            if (preg_match_all('/' . Regex\SWUQUERY_PATTERN_LIST . '/u', $qat, $matches)) {
                 foreach ($matches[0] as $part) {
                     $or_list = [];
-                    if (preg_match_all('/' . Regex\swuquery_pattern_item() . '/u', $part, $m2)) {
+                    if (preg_match_all('/' . Regex\SWUQUERY_PATTERN_ITEM . '/u', $part, $m2)) {
                         foreach ($m2[0] as $mor) {
-                            if (preg_match('/^' . Regex\swuquery_pattern_range() . '$/u', $mor)) {
+                            if (preg_match('/^' . Regex\SWUQUERY_PATTERN_RANGE . '$/u', $mor)) {
                                 $or_list[] = _regex_range($mor);
                             } else {
                                 $or_list[] = _regex_symbol($mor);
@@ -481,23 +481,23 @@ function swuquery_regex($query)
                         $q_sortable .= '(?:' . implode('|', $or_list) . ')';
                     }
                 }
-                $q_sortable .= Regex\swu_pattern_null_or_symbol() . '*)';
+                $q_sortable .= Regex\SWU_PATTERN_NULL_OR_SYMBOL . '*)';
             }
         }
     }
 
     $fuzz = 20;
-    if (preg_match('/' . Regex\swuquery_pattern_var() . '/u', $query, $mvar)) {
+    if (preg_match('/' . Regex\SWUQUERY_PATTERN_VAR . '/u', $query, $mvar)) {
         $fuzz = intval(substr($mvar[0], 1));
     }
 
-    $item_pattern = '/(?:' . Regex\swuquery_pattern_symbol() . '|' . Regex\swuquery_pattern_range() . ')/u';
-    if (preg_match_all('/' . Regex\swuquery_pattern_list() . Regex\swuquery_pattern_coord() . '/u', $query, $matches)) {
+    $item_pattern = '/(?:' . Regex\SWUQUERY_PATTERN_SYMBOL . '|' . Regex\SWUQUERY_PATTERN_RANGE . ')/u';
+    if (preg_match_all('/' . Regex\SWUQUERY_PATTERN_LIST . Regex\SWUQUERY_PATTERN_COORD . '/u', $query, $matches)) {
         foreach ($matches[0] as $item) {
             $or_list = [];
             if (preg_match_all($item_pattern, $item, $m2)) {
                 foreach ($m2[0] as $mor) {
-                    if (preg_match('/^' . Regex\swuquery_pattern_range() . '$/u', $mor)) {
+                    if (preg_match('/^' . Regex\SWUQUERY_PATTERN_RANGE . '$/u', $mor)) {
                         $or_list[] = _regex_range($mor);
                     } else {
                         $or_list[] = _regex_symbol($mor);
@@ -510,21 +510,21 @@ function swuquery_regex($query)
                 $segment = '(?:' . implode('|', $or_list) . ')';
             }
 
-            if (preg_match('/' . Regex\swuquery_pattern_coord() . '$/u', $item, $cm) && $cm[0] !== '') {
+            if (preg_match('/' . Regex\SWUQUERY_PATTERN_COORD . '$/u', $item, $cm) && $cm[0] !== '') {
                 $coord = Convert\swu_to_coord($cm[0]);
                 $x = $coord[0];
                 $y = $coord[1];
                 $segment .= swuquery_range(Convert\num_to_swu($x - $fuzz), Convert\num_to_swu($x + $fuzz));
                 $segment .= swuquery_range(Convert\num_to_swu($y - $fuzz), Convert\num_to_swu($y + $fuzz));
             } else {
-                $segment .= Regex\swu_pattern_coord();
+                $segment .= Regex\SWU_PATTERN_COORD;
             }
 
-            $segment = Regex\swu_pattern_signbox() . $segment . '(?:' . Regex\swu_pattern_symbol() . Regex\swu_pattern_coord() . ')*';
+            $segment = Regex\SWU_PATTERN_SIGNBOX . $segment . '(?:' . Regex\SWU_PATTERN_SYMBOL . Regex\SWU_PATTERN_COORD . ')*';
             if ($sortable) {
                 $segment = $q_sortable . $segment;
             } else {
-                $segment = Regex\swu_pattern_prefix() . '?' . $segment;
+                $segment = Regex\SWU_PATTERN_PREFIX . '?' . $segment;
             }
             if (strpos($query, '-') !== false) {
                 $segment .= $q_style;
@@ -534,7 +534,7 @@ function swuquery_regex($query)
     }
 
     if (empty($segments)) {
-        $segment = $q_sortable . Regex\swu_pattern_signbox();
+        $segment = $q_sortable . Regex\SWU_PATTERN_SIGNBOX;
         if (strpos($query, '-') !== false) {
             $segment .= $q_style;
         }

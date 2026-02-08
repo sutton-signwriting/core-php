@@ -20,7 +20,7 @@ function _prefix_color($color)
     if (!is_string($color)) {
         return $color;
     }
-    if (preg_match('~^' . Regex\style_pattern_colorbase() . '$~', $color)) {
+    if (preg_match('~^' . Regex\STYLE_PATTERN_COLORBASE . '$~', $color)) {
         $hex = strlen($color) === 3 || strlen($color) === 6;
         if ($hex && preg_match('/^[0-9a-fA-F]+$/', $color)) {
             return '#' . $color;
@@ -39,7 +39,7 @@ function _prefix_color($color)
  */
 function style_parse($style_string)
 {
-    $pattern = '~^' . Regex\style_pattern_full_groups() . '~';
+    $pattern = '~^' . Regex\STYLE_PATTERN_FULL_GROUPS . '~';
     $m = is_string($style_string) ? preg_match($pattern, $style_string, $matches) : 0;
     if (!$m) {
         return [];
@@ -85,7 +85,7 @@ function style_parse($style_string)
 
     $detailsym = [];
     if (!empty($matches[6])) {
-        if (preg_match_all('~' . Regex\style_pattern_detailsym() . '~', $matches[6], $dm)) {
+        if (preg_match_all('~' . Regex\STYLE_PATTERN_DETAILSYM . '~', $matches[6], $dm)) {
             foreach ($dm[0] as $ds) {
                 $index = intval(substr($ds, 1, 2));
                 $inner = substr($ds, 4, -1);
@@ -187,7 +187,7 @@ function style_compose($style_dict)
         $result .= '-' . $style3;
     }
 
-    if (!preg_match('~^(' . Regex\style_pattern_full() . ')$~', $result, $m)) {
+    if (!preg_match('~^(' . Regex\STYLE_PATTERN_FULL . ')$~', $result, $m)) {
         return null;
     }
     return $m[1];

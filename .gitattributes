@@ -1,0 +1,11 @@
+# Keep release archives clean (Packagist / git archive)
+/.phpunit.result.cache export-ignore
+/docker-compose.yml export-ignore
+/Dockerfile export-ignore
+/composer.lock export-ignore
+/DESIGN.md export-ignore
+/TODO.md export-ignore
+/docs/ export-ignore
+/scripts/ export-ignore
+/tests/ export-ignore
+/tools/ export-ignore

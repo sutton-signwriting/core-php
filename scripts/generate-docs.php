@@ -19,6 +19,13 @@ $docsDir = $root . '/docs';
 $outHtml = $docsDir;
 $outMd = $docsDir;
 
+// Version (optional)
+$versionFile = $srcDir . '/Version.php';
+if (file_exists($versionFile)) {
+    require_once $versionFile;
+}
+$libVersion = defined('Sgnw\\Core\\VERSION') ? constant('Sgnw\\Core\\VERSION') : null;
+
 $modules = [
     'regex' => [
         'title' => 'Regex',
@@ -73,6 +80,7 @@ $modules = [
         'title' => 'Shared',
         'intro' => 'Shared utilities used across modules.',
         'paths' => [
+            $srcDir . '/Version.php',
             $srcDir . '/Unicode.php',
         ],
     ],
@@ -195,13 +203,22 @@ function parseDocblock(string $doc): array {
 function parsePhpFile(string $path): array {
     $code = readFileSafe($path);
     if ($code === '') {
-        return ['namespace' => '', 'functions' => [], 'classes' => []];
+        return ['namespace' => '', 'constants' => [], 'functions' => [], 'classes' => []];
     }
     $tokens = token_get_all($code);
+    $nameTokenTypes = [T_STRING, T_NS_SEPARATOR];
+    foreach (['T_NAME_QUALIFIED', 'T_NAME_FULLY_QUALIFIED', 'T_NAME_RELATIVE'] as $tokenName) {
+        if (defined($tokenName)) {
+            $nameTokenTypes[] = constant($tokenName);
+        }
+    }
     $namespace = '';
     $currentDoc = null;
     $currentClass = null;
+    $currentClassBraceDepth = null;
+    $braceDepth = 0;
     $classes = [];
+    $constants = [];
     $functions = [];
 
     $count = count($tokens);
@@ -213,7 +230,7 @@ function parsePhpFile(string $path): array {
                 $j = $i + 1;
                 while ($j < $count) {
                     $tt = $tokens[$j];
-                    if (is_array($tt) && ($tt[0] === T_STRING || $tt[0] === T_NS_SEPARATOR)) {
+                    if (is_array($tt) && in_array($tt[0], $nameTokenTypes, true)) {
                         $ns .= $tt[1];
                         $j++;
                         continue;
@@ -247,8 +264,62 @@ function parsePhpFile(string $path): array {
                         'methods' => [],
                     ];
                     $currentClass = $className;
+                    $currentClassBraceDepth = null; // set on the opening '{'
                 }
                 $currentDoc = null;
+                continue;
+            }
+            if ($t[0] === T_CONST && $currentClass === null) {
+                $j = $i + 1;
+                while ($j < $count) {
+                    while ($j < $count && !(is_array($tokens[$j]) && $tokens[$j][0] === T_STRING)) {
+                        $j++;
+                    }
+                    if ($j >= $count) {
+                        break;
+                    }
+                    $name = $tokens[$j][1];
+
+                    $j++;
+                    while ($j < $count && $tokens[$j] !== '=') {
+                        $j++;
+                    }
+                    if ($j >= $count) {
+                        break;
+                    }
+                    $j++; // '='
+
+                    $expr = '';
+                    $depth = 0;
+                    while ($j < $count) {
+                        $tt = $tokens[$j];
+                        if ($tt === '(' || $tt === '[' || $tt === '{') {
+                            $depth++;
+                        } elseif ($tt === ')' || $tt === ']' || $tt === '}') {
+                            $depth = max(0, $depth - 1);
+                        }
+                        if ($depth === 0 && ($tt === ',' || $tt === ';')) {
+                            break;
+                        }
+                        $expr .= is_array($tt) ? $tt[1] : $tt;
+                        $j++;
+                    }
+
+                    $constants[] = [
+                        'name' => $name,
+                        'namespace' => $namespace,
+                        'value_expr' => trim(preg_replace('/\s+/', ' ', $expr)),
+                        'doc' => $currentDoc ? parseDocblock($currentDoc) : null,
+                    ];
+                    $currentDoc = null;
+
+                    if ($j < $count && $tokens[$j] === ',') {
+                        $j++;
+                        continue;
+                    }
+                    break;
+                }
+                $i = $j;
                 continue;
             }
             if ($t[0] === T_FUNCTION) {
@@ -301,13 +372,22 @@ function parsePhpFile(string $path): array {
                 $currentDoc = null;
             }
         } else {
-            if ($t === '}') {
-                $currentClass = null;
+            if ($t === '{') {
+                $braceDepth++;
+                if ($currentClass !== null && $currentClassBraceDepth === null) {
+                    $currentClassBraceDepth = $braceDepth;
+                }
+            } elseif ($t === '}') {
+                $braceDepth = max(0, $braceDepth - 1);
+                if ($currentClass !== null && $currentClassBraceDepth !== null && $braceDepth < $currentClassBraceDepth) {
+                    $currentClass = null;
+                    $currentClassBraceDepth = null;
+                }
             }
         }
     }
 
-    return ['namespace' => $namespace, 'functions' => $functions, 'classes' => $classes];
+    return ['namespace' => $namespace, 'constants' => $constants, 'functions' => $functions, 'classes' => $classes];
 }
 
 function h(string $text): string {
@@ -414,7 +494,7 @@ function renderNavHtml(array $modules): string {
     foreach ($modules as $id => $m) {
         $items .= '<li><a href="module-' . h($id) . '.html">' . h($m['title']) . '</a></li>';
     }
-    return '<nav><div class="nav-title"><a href="index.html">Sgnw Core PHP</a></div><ul>' . $items . '</ul></nav>';
+    return '<nav><div class="nav-title"><a href="index.html">Sutton-SignWriting/Core</a></div><ul>' . $items . '</ul></nav>';
 }
 
 $navHtml = renderNavHtml($modules);
@@ -449,31 +529,34 @@ CSS;
 writeFile($outHtml . '/assets/style.css', $css);
 
 // Index / intro
+$versionHtml = $libVersion ? '  <p class="muted">Version: ' . h($libVersion) . "</p>\n" : '';
 $introHtml = <<<HTML
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sgnw Core PHP</title>
+  <title>Sutton-SignWriting/Core</title>
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
 $navHtml
 <main>
-  <h1>Sgnw Core PHP</h1>
+  <h1>Sutton-SignWriting/Core</h1>
+$versionHtml
   <div class="actions">
     <a class="btn" href="index.md" target="_blank" rel="noopener">Source</a>
   </div>
   <section>
-    <h2>How To Use Core PHP</h2>
-    <h3>1) Source Modules + Functions (apps/core-php/src)</h3>
-    <p>Use the namespaced modules directly, or include the global function wrappers from <code>src/Functions</code>.</p>
+    <h2>How To Use Sutton-SignWriting/Core</h2>
+    <h3>1) Source Modules + Functions (src/)</h3>
+    <p>Use the namespaced modules directly, or explicitly include the optional global wrappers from <code>src/Functions</code>.</p>
     <pre><code>use Sgnw\\Core\\Convert;
-Convert\\swu_to_fsw(\$swuText);
-
-// Or global wrappers (if you include src/Functions/convert.php)
-swu_to_fsw(\$swuText);</code></pre>
+	Convert\\swu_to_fsw(\$swuText);
+	
+	// Optional global wrappers (explicit require)
+	require_once 'src/Functions/convert.php';
+	swu_to_fsw(\$swuText);</code></pre>
   </section>
   <section>
     <h2>Modules</h2>
@@ -495,11 +578,12 @@ HTML;
 
 writeFile($outHtml . '/index.html', $introHtml);
 
-$introMd = "# Sgnw Core PHP\n\n";
-$introMd .= "## How To Use Core PHP\n\n";
-$introMd .= "### 1) Source Modules + Functions (apps/core-php/src)\n";
-$introMd .= "Use the namespaced modules directly, or include the global function wrappers from `src/Functions`.\n\n";
-$introMd .= "```php\nuse Sgnw\\Core\\Convert;\nConvert\\swu_to_fsw(\$swuText);\n\n// Or global wrappers (if you include src/Functions/convert.php)\nswu_to_fsw(\$swuText);\n```\n\n";
+$introMd = "# Sutton-SignWriting/Core\n\n";
+$introMd .= $libVersion ? "_Version: {$libVersion}_\n\n" : "";
+$introMd .= "## How To Use Sutton-SignWriting/Core\n\n";
+$introMd .= "### 1) Source Modules + Functions (src/)\n";
+$introMd .= "Use the namespaced modules directly, or explicitly include the optional global wrappers from `src/Functions`.\n\n";
+$introMd .= "```php\nuse Sgnw\\Core\\Convert;\nConvert\\swu_to_fsw(\$swuText);\n\n// Optional global wrappers (explicit require)\nrequire_once 'src/Functions/convert.php';\nswu_to_fsw(\$swuText);\n```\n\n";
 $introMd .= "## Modules\n\n";
 foreach ($modules as $id => $m) {
     $introMd .= "- **" . $m['title'] . "** — " . $m['intro'] . " ([HTML](module-$id.html), [MD]($id.md))\n";
@@ -516,9 +600,20 @@ foreach ($modules as $id => $module) {
         $entries[] = parsePhpFile($path);
     }
 
+    // Load the module source so constant values can be resolved.
+    foreach ((array)$module['paths'] as $path) {
+        if (is_string($path) && $path !== '' && file_exists($path)) {
+            require_once $path;
+        }
+    }
+
+    $constants = [];
     $functions = [];
     $classes = [];
     foreach ($entries as $entry) {
+        foreach ($entry['constants'] as $c) {
+            $constants[] = $c;
+        }
         foreach ($entry['functions'] as $fn) {
             $functions[] = $fn;
         }
@@ -527,13 +622,13 @@ foreach ($modules as $id => $module) {
         }
     }
 
-    $html = <<<HTML
+$html = <<<HTML
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{$module['title']} — Core PHP Docs</title>
+  <title>{$module['title']} — Sutton-SignWriting/Core Docs</title>
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
@@ -545,6 +640,36 @@ $navHtml
     <a class="btn" href="{$id}.md" target="_blank" rel="noopener">Source</a>
   </div>
 HTML;
+
+    if ($constants) {
+        $html .= "<h2>Constants</h2>\n";
+        foreach ($constants as $c) {
+            $doc = $c['doc'] ?: ['summary' => '', 'description' => '', 'params' => [], 'returns' => null, 'examples' => []];
+            $fq = ($c['namespace'] ? $c['namespace'] . '\\' : '') . $c['name'];
+            $anchor = 'const-' . strtolower($c['name']);
+            $signature = 'const ' . $c['name'] . ' = ' . ($c['value_expr'] !== '' ? $c['value_expr'] : '...') . ';';
+            $html .= "<section id=\"" . h($anchor) . "\">\n";
+            $html .= "<h3>" . h($fq) . "</h3>\n";
+            $html .= "<pre><code>" . h($signature) . "</code></pre>\n";
+            if ($doc['summary'] !== '') {
+                $html .= "<p>" . h($doc['summary']) . "</p>\n";
+            }
+            if ($doc['description'] !== '') {
+                $html .= "<p>" . nl2br(h($doc['description'])) . "</p>\n";
+            }
+            if (defined($fq)) {
+                $value = constant($fq);
+                if (is_scalar($value) || $value === null) {
+                    $html .= "<h4>Value</h4>\n";
+                    $html .= "<pre><code>" . h((string)$value) . "</code></pre>\n";
+                }
+            }
+            if (!empty($doc['examples'])) {
+                $html .= "<h4>Examples</h4>\n" . renderExamplesHtml($doc['examples']);
+            }
+            $html .= "</section>\n";
+        }
+    }
 
     if ($functions) {
         $html .= "<h2>Functions</h2>\n";
@@ -624,6 +749,31 @@ HTML;
     $md = '# ' . $module['title'] . "\n\n";
     $md .= $module['intro'] . "\n\n";
     $md .= "[View HTML](module-$id.html)\n\n";
+    if ($constants) {
+        $md .= "## Constants\n\n";
+        foreach ($constants as $c) {
+            $doc = $c['doc'] ?: ['summary' => '', 'description' => '', 'params' => [], 'returns' => null, 'examples' => []];
+            $fq = ($c['namespace'] ? $c['namespace'] . '\\' : '') . $c['name'];
+            $signature = 'const ' . $c['name'] . ' = ' . ($c['value_expr'] !== '' ? $c['value_expr'] : '...') . ';';
+            $md .= "### `$fq`\n\n";
+            $md .= "```php\n" . $signature . "\n```\n\n";
+            if ($doc['summary'] !== '') {
+                $md .= $doc['summary'] . "\n\n";
+            }
+            if ($doc['description'] !== '') {
+                $md .= $doc['description'] . "\n\n";
+            }
+            if (defined($fq)) {
+                $value = constant($fq);
+                if (is_scalar($value) || $value === null) {
+                    $md .= "#### Value\n\n```text\n" . (string)$value . "\n```\n\n";
+                }
+            }
+            if (!empty($doc['examples'])) {
+                $md .= "#### Examples\n\n" . renderExamplesMd($doc['examples']);
+            }
+        }
+    }
     if ($functions) {
         $md .= "## Functions\n\n";
         foreach ($functions as $fn) {

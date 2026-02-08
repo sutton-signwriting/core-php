@@ -2,6 +2,19 @@
 namespace Sgnw\Core\Tests;
 
 use PHPUnit\Framework\TestCase;
+use function Sgnw\Core\Convert\code_to_swu;
+use function Sgnw\Core\Swu\{
+    swu_colorize,
+    swu_column_defaults_merge,
+    swu_columns,
+    swu_compose_sign,
+    swu_compose_symbol,
+    swu_info,
+    swu_is_type,
+    swu_parse_sign,
+    swu_parse_symbol,
+    swu_parse_text
+};
 
 class SwuTest extends TestCase
 {

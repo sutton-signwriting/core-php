@@ -21,6 +21,13 @@ class Unicode
         if ($ch === '') {
             return null;
         }
+        if (function_exists('mb_ord')) {
+            $ord = mb_ord($ch, 'UTF-8');
+            if ($ord !== false) {
+                return $ord;
+            }
+        }
+
         $u = mb_convert_encoding($ch, 'UCS-4BE', 'UTF-8');
         $code = unpack('N', $u);
         return $code[1];
@@ -33,6 +40,12 @@ class Unicode
         }
         if ($code < 0) {
             return '';
+        }
+        if (function_exists('mb_chr')) {
+            $ch = mb_chr($code, 'UTF-8');
+            if ($ch !== false) {
+                return $ch;
+            }
         }
         return mb_convert_encoding(pack('N', $code), 'UTF-8', 'UCS-4BE');
     }

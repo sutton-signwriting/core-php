@@ -1,10 +1,10 @@
 {
-  "name": "sutton-signwriting/core-php",
-  "description": "PHP 7.3 port of @sutton-signwriting/core (FSW, FSW query, style, convert)",
+  "name": "sutton-signwriting/core",
+  "description": "Sutton SignWriting Core, focused on Formal SignWriting in ASCII (FSW), SignWriting in Unicode (SWU), FSW and SWU query languages, style strings, and conversion utilities",
   "type": "library",
   "license": "MIT",
   "require": {
-    "php": ">=7.3",
+    "php": "^7.3 || ^8.0",
     "ext-mbstring": "*"
   },
   "require-dev": {
@@ -15,6 +15,7 @@
       "Sgnw\\Core\\": "src/"
     },
     "files": [
+      "src/Version.php",
       "src/Unicode.php",
       "src/regex.php",
       "src/convert.php",
@@ -22,18 +23,16 @@
       "src/fswquery.php",
       "src/swu.php",
       "src/swuquery.php",
-      "src/style.php",
-      "src/Functions/convert.php",
-      "src/Functions/fsw.php",
-      "src/Functions/fswquery.php",
-      "src/Functions/swu.php",
-      "src/Functions/swuquery.php",
-      "src/Functions/style.php"
+      "src/style.php"
     ]
   },
   "autoload-dev": {
     "psr-4": {
       "Sgnw\\Core\\Tests\\": "tests/"
     }
+  },
+  "scripts": {
+    "test": "vendor/bin/phpunit",
+    "docs": "php scripts/generate-docs.php"
   }
 }

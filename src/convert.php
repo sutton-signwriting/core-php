@@ -1026,7 +1026,7 @@ function swu_to_fsw($swuText)
     }
 
     $symbols = [];
-    if (preg_match_all('/' . Regex\swu_pattern_null_or_symbol() . '/u', $fsw, $m)) {
+    if (preg_match_all('/' . Regex\SWU_PATTERN_NULL_OR_SYMBOL . '/u', $fsw, $m)) {
         $symbols = $m[0];
     }
     foreach ($symbols as $sym) {
@@ -1034,7 +1034,7 @@ function swu_to_fsw($swuText)
     }
 
     $coords = [];
-    if (preg_match_all('/' . Regex\swu_pattern_coord() . '/u', $fsw, $m)) {
+    if (preg_match_all('/' . Regex\SWU_PATTERN_COORD . '/u', $fsw, $m)) {
         $coords = $m[0];
     }
     foreach ($coords as $coord) {
@@ -1062,7 +1062,7 @@ function fsw_to_swu($fswText)
     $text = $fswText;
 
     $prefixes = [];
-    if (preg_match_all('/' . Regex\fsw_pattern_prefix() . '/u', $text, $m)) {
+    if (preg_match_all('/' . Regex\FSW_PATTERN_PREFIX . '/u', $text, $m)) {
         $prefixes = $m[0];
     }
     foreach ($prefixes as $prefix) {
@@ -1078,7 +1078,7 @@ function fsw_to_swu($fswText)
     }
 
     $boxCoords = [];
-    if (preg_match_all('/' . Regex\fsw_pattern_box() . Regex\fsw_pattern_coord() . '/u', $text, $m)) {
+    if (preg_match_all('/' . Regex\FSW_PATTERN_BOX . Regex\FSW_PATTERN_COORD . '/u', $text, $m)) {
         $boxCoords = $m[0];
     }
     foreach ($boxCoords as $box) {
@@ -1089,7 +1089,7 @@ function fsw_to_swu($fswText)
     }
 
     $spatials = [];
-    if (preg_match_all('/' . Regex\fsw_pattern_spatial() . '/u', $text, $m)) {
+    if (preg_match_all('/' . Regex\FSW_PATTERN_SPATIAL . '/u', $text, $m)) {
         $spatials = $m[0];
     }
     foreach ($spatials as $spatial) {
