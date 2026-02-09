@@ -29,6 +29,21 @@ $libVersion = defined('Sgnw\\Core\\VERSION') ? constant('Sgnw\\Core\\VERSION') :
 $githubRepo = getenv('GITHUB_REPOSITORY') ?: '';
 $githubUrl = $githubRepo ? ('https://github.com/' . $githubRepo) : '';
 
+$composerName = 'sutton-signwriting/core';
+$composerDescription = 'Core utilities for Formal SignWriting (FSW/SWU): conversion, queries, and style strings.';
+$composerJson = $root . '/composer.json';
+if (is_file($composerJson)) {
+    $composerData = json_decode((string)file_get_contents($composerJson), true);
+    if (is_array($composerData)) {
+        if (isset($composerData['name']) && is_string($composerData['name']) && $composerData['name'] !== '') {
+            $composerName = $composerData['name'];
+        }
+        if (isset($composerData['description']) && is_string($composerData['description']) && $composerData['description'] !== '') {
+            $composerDescription = $composerData['description'];
+        }
+    }
+}
+
 $modules = [
     'regex' => [
         'title' => 'Regex',
@@ -626,6 +641,8 @@ foreach ($readmeBadges as $b) {
     $badgesHtml .= '<a href="' . h($href) . '" target="_blank" rel="noopener"><img alt="' . h($alt) . '" src="' . h($img) . '" /></a>' . "\n";
 }
 $badgesHtml = $badgesHtml ? ("  <div class=\"badges\">\n" . $badgesHtml . "  </div>\n") : '';
+$composerNameHtml = h($composerName);
+$composerDescriptionHtml = h($composerDescription);
 $introHtml = <<<HTML
 <!doctype html>
 <html lang="en">
@@ -641,13 +658,16 @@ $navHtml
   <h1>Sutton-SignWriting/Core</h1>
 $versionHtml
 $badgesHtml
-  <p class="muted">Package: <code>sutton-signwriting/core</code> — PHP 7.3+ and PHP 8.x (requires <code>ext-mbstring</code>).</p>
+  <p class="muted">Package: <code>{$composerNameHtml}</code> — PHP 7.3+ and PHP 8.x (requires <code>ext-mbstring</code>).</p>
   <div class="actions">
     <a class="btn" href="index.md" target="_blank" rel="noopener">Source</a>
   </div>
   <section>
-    <h2>How To Use Sutton-SignWriting/Core</h2>
-    <h3>1) Source Modules + Functions (src/)</h3>
+    <h2>Getting Started</h2>
+    <h3>1) Install (Composer)</h3>
+    <pre><code>composer require {$composerNameHtml}</code></pre>
+    <p>{$composerDescriptionHtml}</p>
+    <h3>2) Source Modules + Functions (src/)</h3>
     <p>Use the namespaced modules directly, or explicitly include the optional global wrappers from <code>src/Functions</code>.</p>
     <pre><code>use Sgnw\\Core\\Convert;
 	Convert\\swu_to_fsw(\$swuText);
@@ -699,9 +719,12 @@ foreach ($readmeBadges as $b) {
 if ($badgeLines) {
     $introMd .= implode("\n", $badgeLines) . "\n\n";
 }
-$introMd .= "_Package: `sutton-signwriting/core` — PHP 7.3+ and PHP 8.x (requires `ext-mbstring`)._\n\n";
-$introMd .= "## How To Use Sutton-SignWriting/Core\n\n";
-$introMd .= "### 1) Source Modules + Functions (src/)\n";
+$introMd .= "_Package: `{$composerName}` — PHP 7.3+ and PHP 8.x (requires `ext-mbstring`)._\n\n";
+$introMd .= "## Getting Started\n\n";
+$introMd .= "### 1) Install (Composer)\n\n";
+$introMd .= "```bash\ncomposer require {$composerName}\n```\n\n";
+$introMd .= $composerDescription . "\n\n";
+$introMd .= "### 2) Source Modules + Functions (src/)\n";
 $introMd .= "Use the namespaced modules directly, or explicitly include the optional global wrappers from `src/Functions`.\n\n";
 $introMd .= "```php\nuse Sgnw\\Core\\Convert;\nConvert\\swu_to_fsw(\$swuText);\n\n// Optional global wrappers (explicit require)\nrequire_once 'src/Functions/convert.php';\nswu_to_fsw(\$swuText);\n```\n\n";
 $introMd .= "## Modules\n\n";

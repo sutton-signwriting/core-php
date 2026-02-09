@@ -4,7 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The project follows [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] - Unreleased
+## [1.0.1] - 2026-02-09
+
+### Changed
+- Updated installation instructions to highlight Composer usage (`composer require sutton-signwriting/core`).
+- Updated docs index page to include Composer install instructions and the Packagist description after install.
+
+## [1.0.0] - 2026-02-08
 
 ### Added
 - Core modules (namespaced, Composer-first):
@@ -21,4 +27,3 @@ The project follows [Semantic Versioning](https://semver.org/).
 - Documentation generator and generated docs (`composer docs` → `docs/`).
 - Docker Compose development workflow for running tests and generating/serving docs.
 - GitHub Actions workflow for publishing docs to GitHub Pages on push to `main`.
-
