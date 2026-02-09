@@ -7,6 +7,7 @@
 /phpunit.cache/
 /coverage/
 /build/
+/docs/
 
 # QA tool caches
 /.php-cs-fixer.cache

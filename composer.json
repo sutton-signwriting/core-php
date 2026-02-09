@@ -33,6 +33,9 @@
     "ext-mbstring": "*"
   },
   "require-dev": {
+    "ext-dom": "*",
+    "ext-xml": "*",
+    "ext-xmlwriter": "*",
     "phpunit/phpunit": "^9.5"
   },
   "autoload": {

@@ -9,8 +9,8 @@
 [![Packagist](https://img.shields.io/packagist/v/sutton-signwriting/core)](https://packagist.org/packages/sutton-signwriting/core)
 [![Packagist PHP](https://img.shields.io/packagist/php-v/sutton-signwriting/core)](https://packagist.org/packages/sutton-signwriting/core)
 [![Packagist Downloads](https://img.shields.io/packagist/dt/sutton-signwriting/core)](https://packagist.org/packages/sutton-signwriting/core)
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
-[![Docs Build](../../actions/workflows/docs.yml/badge.svg)](../../actions/workflows/docs.yml)
+[![CI](https://github.com/sutton-signwriting/core-php/actions/workflows/ci.yml/badge.svg)](https://github.com/sutton-signwriting/core-php/actions/workflows/ci.yml)
+[![Docs Build](https://github.com/sutton-signwriting/core-php/actions/workflows/docs.yml/badge.svg)](https://github.com/sutton-signwriting/core-php/actions/workflows/docs.yml)
 
 A PHP 7.3+ and PHP 8.x compliant port of the Sutton SignWriting Core for Python, focused on Formal SignWriting in ASCII (FSW), SignWriting in Unicode (SWU), FSW and SWU query languages, style strings, and conversion utilities.
 
@@ -53,8 +53,8 @@ docker compose down
 ```
 
 ## Documentation
-- Local generation: `composer docs` (or `docker compose run --rm core-php composer docs`) writes output to `docs/`.
-- Local preview: `docker compose up --build docs` then open http://localhost:8090
+- Local generation: `composer docs` (or `docker compose run --rm core-php composer docs`) writes output to `docs/` (generated output, not committed).
+- Local preview: run `composer docs`, then `docker compose up --build docs` and open http://localhost:8090
 - CI publishing: on push to `main`, GitHub Actions generates `docs/` and publishes it to GitHub Pages (see `.github/workflows/docs.yml`).
   - In GitHub: Settings → Pages → Build and deployment → Source = “GitHub Actions”.
 
@@ -90,6 +90,7 @@ vendor/bin/phpunit --testdox
 ## Requirements
 - PHP 7.3+
 - `mbstring` extension required for Unicode-safe operations
+- For running tests locally: `dom`, `xml`, and `xmlwriter` extensions (or use Docker Compose)
 
 ## Usage
 Basic include workflow (no Composer):
