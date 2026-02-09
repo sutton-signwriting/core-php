@@ -26,6 +26,9 @@ if (file_exists($versionFile)) {
 }
 $libVersion = defined('Sgnw\\Core\\VERSION') ? constant('Sgnw\\Core\\VERSION') : null;
 
+$githubRepo = getenv('GITHUB_REPOSITORY') ?: '';
+$githubUrl = $githubRepo ? ('https://github.com/' . $githubRepo) : '';
+
 $modules = [
     'regex' => [
         'title' => 'Regex',
@@ -120,6 +123,76 @@ rmTree($docsDir . '/markdown');
 function readFileSafe(string $path): string {
     $content = @file_get_contents($path);
     return $content === false ? '' : $content;
+}
+
+function parseReadmeBadges(string $readmePath): array {
+    $text = readFileSafe($readmePath);
+    if ($text === '') {
+        return [];
+    }
+    $lines = preg_split("/\\r?\\n/", $text);
+    if (!is_array($lines)) {
+        return [];
+    }
+
+    $count = count($lines);
+    $i = 0;
+    while ($i < $count && !preg_match('/^#\\s+/', $lines[$i])) {
+        $i++;
+    }
+    if ($i >= $count) {
+        return [];
+    }
+    $i++;
+    while ($i < $count && trim($lines[$i]) === '') {
+        $i++;
+    }
+
+    $badges = [];
+    for (; $i < $count; $i++) {
+        $line = trim($lines[$i]);
+        if ($line === '') {
+            continue;
+        }
+        if (!preg_match_all('/\\[!\\[([^\\]]+)\\]\\(([^)]+)\\)\\]\\(([^)]+)\\)/', $line, $m, PREG_SET_ORDER)) {
+            break;
+        }
+        foreach ($m as $match) {
+            $badges[] = ['alt' => $match[1], 'img' => $match[2], 'href' => $match[3]];
+        }
+    }
+    return $badges;
+}
+
+function normalizeBadgeUrl(string $url, string $githubUrl): string {
+    if ($githubUrl !== '' && strncmp($url, '../../', 6) === 0) {
+        $rest = ltrim(substr($url, 6), '/');
+        return $rest === '' ? $githubUrl : ($githubUrl . '/' . $rest);
+    }
+    if (strncmp($url, 'docs/', 5) === 0) {
+        return substr($url, 5);
+    }
+    return $url;
+}
+
+function isGithubRelativeBadgeUrl(string $url): bool {
+    return strncmp($url, '../../', 6) === 0;
+}
+
+function inferGithubUrlFromBadges(array $badges): string {
+    foreach ($badges as $b) {
+        if (!is_array($b)) {
+            continue;
+        }
+        $href = isset($b['href']) && is_string($b['href']) ? $b['href'] : '';
+        if ($href === '') {
+            continue;
+        }
+        if (preg_match('~^https?://github\\.com/[^/]+/[^/]+~', $href, $m)) {
+            return rtrim($m[0], '/');
+        }
+    }
+    return '';
 }
 
 function parseDocblock(string $doc): array {
@@ -521,6 +594,8 @@ table{width:100%;border-collapse:collapse;margin:8px 0;}
 th,td{border:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top;}
 .muted{color:var(--muted);}
 .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 4px;}
+.badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 8px;}
+.badges img{height:20px;}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--ink);text-decoration:none;font:14px/1 var(--mono), "SuttonSignWritingOneD";}
 .btn:hover{border-color:#cfc9c0;background:#f7f6f3;}
 .btn.secondary{background:#f0eee9;}
@@ -530,6 +605,27 @@ writeFile($outHtml . '/assets/style.css', $css);
 
 // Index / intro
 $versionHtml = $libVersion ? '  <p class="muted">Version: ' . h($libVersion) . "</p>\n" : '';
+$readmeBadges = parseReadmeBadges($root . '/README.md');
+$githubUrlForBadges = $githubUrl !== '' ? $githubUrl : inferGithubUrlFromBadges($readmeBadges);
+$badgesHtml = '';
+foreach ($readmeBadges as $b) {
+    if (!is_array($b)) {
+        continue;
+    }
+    $alt = isset($b['alt']) && is_string($b['alt']) ? $b['alt'] : '';
+    $img = isset($b['img']) && is_string($b['img']) ? $b['img'] : '';
+    $href = isset($b['href']) && is_string($b['href']) ? $b['href'] : '';
+    if ($alt === '' || $img === '' || $href === '') {
+        continue;
+    }
+    if (($githubUrlForBadges === '') && (isGithubRelativeBadgeUrl($img) || isGithubRelativeBadgeUrl($href))) {
+        continue;
+    }
+    $img = normalizeBadgeUrl($img, $githubUrlForBadges);
+    $href = normalizeBadgeUrl($href, $githubUrlForBadges);
+    $badgesHtml .= '<a href="' . h($href) . '" target="_blank" rel="noopener"><img alt="' . h($alt) . '" src="' . h($img) . '" /></a>' . "\n";
+}
+$badgesHtml = $badgesHtml ? ("  <div class=\"badges\">\n" . $badgesHtml . "  </div>\n") : '';
 $introHtml = <<<HTML
 <!doctype html>
 <html lang="en">
@@ -544,6 +640,8 @@ $navHtml
 <main>
   <h1>Sutton-SignWriting/Core</h1>
 $versionHtml
+$badgesHtml
+  <p class="muted">Package: <code>sutton-signwriting/core</code> — PHP 7.3+ and PHP 8.x (requires <code>ext-mbstring</code>).</p>
   <div class="actions">
     <a class="btn" href="index.md" target="_blank" rel="noopener">Source</a>
   </div>
@@ -580,6 +678,28 @@ writeFile($outHtml . '/index.html', $introHtml);
 
 $introMd = "# Sutton-SignWriting/Core\n\n";
 $introMd .= $libVersion ? "_Version: {$libVersion}_\n\n" : "";
+$badgeLines = [];
+foreach ($readmeBadges as $b) {
+    if (!is_array($b)) {
+        continue;
+    }
+    $alt = isset($b['alt']) && is_string($b['alt']) ? $b['alt'] : '';
+    $img = isset($b['img']) && is_string($b['img']) ? $b['img'] : '';
+    $href = isset($b['href']) && is_string($b['href']) ? $b['href'] : '';
+    if ($alt === '' || $img === '' || $href === '') {
+        continue;
+    }
+    if (($githubUrlForBadges === '') && (isGithubRelativeBadgeUrl($img) || isGithubRelativeBadgeUrl($href))) {
+        continue;
+    }
+    $img = normalizeBadgeUrl($img, $githubUrlForBadges);
+    $href = normalizeBadgeUrl($href, $githubUrlForBadges);
+    $badgeLines[] = '[![' . $alt . '](' . $img . ')](' . $href . ')';
+}
+if ($badgeLines) {
+    $introMd .= implode("\n", $badgeLines) . "\n\n";
+}
+$introMd .= "_Package: `sutton-signwriting/core` — PHP 7.3+ and PHP 8.x (requires `ext-mbstring`)._\n\n";
 $introMd .= "## How To Use Sutton-SignWriting/Core\n\n";
 $introMd .= "### 1) Source Modules + Functions (src/)\n";
 $introMd .= "Use the namespaced modules directly, or explicitly include the optional global wrappers from `src/Functions`.\n\n";

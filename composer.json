@@ -1,8 +1,33 @@
 {
   "name": "sutton-signwriting/core",
-  "description": "Sutton SignWriting Core, focused on Formal SignWriting in ASCII (FSW), SignWriting in Unicode (SWU), FSW and SWU query languages, style strings, and conversion utilities",
+  "description": "Core utilities for Formal SignWriting (FSW/SWU): conversion, queries, and style strings.",
   "type": "library",
   "license": "MIT",
+  "authors": [
+    {
+      "name": "Steve Slevinski",
+      "email": "slevinski@signwriting.org",
+      "homepage": "https://steveslevinski.me/"
+    }
+  ],
+  "homepage": "https://www.sutton-signwriting.io/core-php",
+  "support": {
+    "docs": "https://www.sutton-signwriting.io/core-php",
+    "source": "https://github.com/sutton-signwriting/core-php",
+    "issues": "https://github.com/sutton-signwriting/core-php/issues",
+    "chat": "https://gitter.im/sutton-signwriting/community",
+    "email": "slevinski@signwriting.org"
+  },
+  "funding": [
+    {
+      "type": "patreon",
+      "url": "https://patreon.com/signwriting"
+    },
+    {
+      "type": "other",
+      "url": "http://donate.sutton-signwriting.io/"
+    }
+  ],
   "require": {
     "php": "^7.3 || ^8.0",
     "ext-mbstring": "*"

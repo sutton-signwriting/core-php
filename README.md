@@ -1,6 +1,6 @@
 # sutton-signwriting/core
-[![Source Code on GitHub](https://img.shields.io/badge/source-GitHub-lightgrey?logo=github)](../../)
-[![Docs](https://img.shields.io/badge/docs-generated-blue)](docs/index.html)
+[![Source Code on GitHub](https://img.shields.io/badge/source-GitHub-lightgrey?logo=github)](https://github.com/sutton-signwriting/core-php)
+[![Docs](https://img.shields.io/badge/docs-sutton--signwriting.io-blue)](https://www.sutton-signwriting.io/core-php)
 [![Gitter](https://badges.gitter.im/Join%20Chat.svg)](https://gitter.im/sutton-signwriting/community?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
 
 [![Spec](https://img.shields.io/badge/spec-Formal%20SignWriting-blueviolet)](https://datatracker.ietf.org/doc/html/draft-slevinski-formal-signwriting)
